@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EZConvert - YouTube Showcase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Login Styles */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-form-wrapper {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateY(50px) scale(0.9);
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .login-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .form-group select option {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            display: none;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-content.active {
+            display: block;
+        }
+
+        .hero-section {
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .main-title {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .location-text {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+        }
+
+        .hero-description h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .hero-description p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Social Buttons */
+        .social-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .discord-btn,
+        .youtube-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            animation: pulse 3s infinite;
+        }
+
+        .discord-btn {
+            background: #343a79;
+            box-shadow: 0 4px 10px rgba(88, 101, 242, 0.4);
+        }
+
+        .youtube-btn {
+            background: #911e1e;
+            box-shadow: 0 4px 10px rgba(255, 0, 0, 0.4);
+            animation-delay: 1.5s;
+        }
+
+        .discord-btn:hover {
+            transform: rotate(-6deg) scale(1.1);
+            box-shadow: 0 8px 20px rgba(88, 101, 242, 0.6);
+        }
+
+        .youtube-btn:hover {
+            transform: rotate(6deg) scale(1.1);
+            box-shadow: 0 8px 20px rgba(255, 0, 0, 0.6);
+        }
+
+        .social-icon {
+            width: 38px;
+            height: 38px;
+            transition: transform 0.3s ease;
+        }
+
+        .discord-btn:hover .social-icon,
+        .youtube-btn:hover .social-icon {
+            transform: scale(1.2);
+        }
+
+        /* YouTube Showcase */
+        .youtube-section {
+            padding: 60px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .video-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .video-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .video-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .video-card:hover .video-thumbnail img {
+            transform: scale(1.1);
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .video-card:hover .play-overlay {
+            opacity: 1;
+        }
+
+        .play-button {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .video-info {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .video-info h4 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .watch-button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .watch-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Scroll Elements with Wings Animation */
+        .scroll-element {
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .wings {
+            position: relative;
+            display: inline-block;
+        }
+
+        .wings::before,
+        .wings::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 15px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            border-radius: 50% 20% 50% 20%;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .wings::before {
+            left: -35px;
+            transform: translateY(-50%) rotate(-25deg);
+            border-radius: 80% 20% 80% 20%;
+            animation: wingFlutter 0.5s infinite alternate;
+        }
+
+        .wings::after {
+            right: -35px;
+            transform: translateY(-50%) rotate(25deg);
+            border-radius: 20% 80% 20% 80%;
+            animation: wingFlutterRight 0.5s infinite alternate;
+        }
+
+        .wings.show-wings::before,
+        .wings.show-wings::after {
+            opacity: 0.9;
+        }
+
+        .fly-away-left {
+            animation: flyAwayLeft 1.2s ease-in-out forwards;
+        }
+
+        .fly-away-right {
+            animation: flyAwayRight 1.2s ease-in-out forwards;
+        }
+
+        .fly-back-in {
+            animation: flyBackIn 1s ease-out forwards;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes wingFlutter {
+            0% { transform: translateY(-50%) rotate(-25deg) scale(1); }
+            100% { transform: translateY(-50%) rotate(-25deg) scale(1.1); }
+        }
+
+        @keyframes wingFlutterRight {
+            0% { transform: translateY(-50%) rotate(25deg) scale(1); }
+            100% { transform: translateY(-50%) rotate(25deg) scale(1.1); }
+        }
+
+        @keyframes flyAwayLeft {
+            0% { transform: translateX(0) translateY(0) scale(1) rotate(0deg); opacity: 1; }
+            20% { transform: translateX(-50px) translateY(-30px) scale(0.95) rotate(-10deg); opacity: 0.9; }
+            50% { transform: translateX(-150px) translateY(-80px) scale(0.7) rotate(-25deg); opacity: 0.6; }
+            100% { transform: translateX(-300vw) translateY(-150px) scale(0.2) rotate(-45deg); opacity: 0; }
+        }
+
+        @keyframes flyAwayRight {
+            0% { transform: translateX(0) translateY(0) scale(1) rotate(0deg); opacity: 1; }
+            20% { transform: translateX(50px) translateY(-30px) scale(0.95) rotate(10deg); opacity: 0.9; }
+            50% { transform: translateX(150px) translateY(-80px) scale(0.7) rotate(25deg); opacity: 0.6; }
+            100% { transform: translateX(300vw) translateY(-150px) scale(0.2) rotate(45deg); opacity: 0; }
+        }
+
+        @keyframes flyBackIn {
+            0% { transform: translateX(0) translateY(-100px) scale(0.5); opacity: 0; }
+            50% { transform: translateX(0) translateY(-20px) scale(0.8); opacity: 0.7; }
+            100% { transform: translateX(0) translateY(0) scale(1); opacity: 1; }
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 60px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(102, 126, 234, 0.2);
+        }
+
+        .feature-card h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.5rem; }
+            .location-text { font-size: 1.2rem; }
+            .hero-description h2 { font-size: 2rem; }
+            .social-buttons { gap: 15px; }
+            .discord-btn, .youtube-btn { width: 60px; height: 60px; }
+            .social-icon { width: 32px; height: 32px; }
+            .videos-grid { grid-template-columns: 1fr; }
+            .features-section { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Stars Background -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Login Section -->
+    <div class="login-container" id="loginSection">
+        <div class="login-form-wrapper">
+            <h1 class="login-title">Welcome to EZConvert</h1>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="country">Country</label>
+                    <select id="country" name="country" required>
+                        <option value="">Select your country</option>
+                        <option value="United States">United States</option>
+                        <option value="Canada">Canada</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                        <option value="Australia">Australia</option>
+                        <option value="Germany">Germany</option>
+                        <option value="France">France</option>
+                        <option value="Japan">Japan</option>
+                        <option value="Brazil">Brazil</option>
+                        <option value="India">India</option>
+                        <option value="China">China</option>
+                        <option value="Mexico">Mexico</option>
+                        <option value="Spain">Spain</option>
+                        <option value="Italy">Italy</option>
+                        <option value="South Korea">South Korea</option>
+                        <option value="Netherlands">Netherlands</option>
+                        <option value="Sweden">Sweden</option>
+                        <option value="Norway">Norway</option>
+                        <option value="Denmark">Denmark</option>
+                        <option value="Finland">Finland</option>
+                        <option value="Switzerland">Switzerland</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="state">State/Province</label>
+                    <select id="state" name="state" required disabled>
+                        <option value="">Select your state</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="login-button">Enter EZConvert</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <section class="hero-section">
+            <div class="scroll-element wings" data-threshold="100" data-direction="left">
+                <h1 class="main-title" id="welcomeTitle">Welcome!</h1>
+            </div>
+            
+            <div class="scroll-element wings" data-threshold="200" data-direction="right">
+                <p class="location-text" id="locationText">From Your Location</p>
+            </div>
+            
+            <div class="scroll-element wings" data-threshold="300" data-direction="left">
+                <div class="hero-description">
+                    <h2>Discover Amazing Content</h2>
+                    <p>Explore our curated collection of YouTube channels and videos</p>
+                </div>
+            </div>
+
+            <div class="scroll-element wings" data-threshold="400" data-direction="right">
+                <div class="social-buttons">
+                    <a href="https://discord.gg/df4dG84Suh" target="_blank" class="discord-btn">
+                        <img src="https://i.postimg.cc/dVB8yMvp/discord.png" alt="Discord" class="social-icon">
+                    </a>
+                    <a href="https://www.youtube.com/@EZ-Code-official" target="_blank" class="youtube-btn">
+                        <img src="https://storage.imgbly.com/imgbly/u4N7BcNk2j.png" alt="YouTube" class="social-icon">
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="youtube-section">
+            <div class="scroll-element wings" data-threshold="500" data-direction="left">
+                <h2 class="section-title">Featured Videos</h2>
+            </div>
+            
+            <div class="scroll-element wings" data-threshold="600" data-direction="right">
+                <div class="videos-grid">
+                    <div class="video-card" onclick="openVideo('zVr2iou9Zo4')">
+                        <div class="video-thumbnail">
+                            <img src="https://img.youtube.com/vi/zVr2iou9Zo4/maxresdefault.jpg" alt="Featured Video">
+                            <div class="play-overlay">
+                                <div class="play-button">▶</div>
+                            </div>
+                        </div>
+                        <div class="video-info">
+                            <h4>Your Featured Video</h4>
+                            <button class="watch-button">Watch Now</button>
+                        </div>
+                    </div>
+
+                    <div class="video-card" onclick="openVideo('CM77AsCfgtE')">
+                        <div class="video-thumbnail">
+                            <img src="https://img.youtube.com/vi/CM77AsCfgtE/maxresdefault.jpg" alt="New Video 1">
+                            <div class="play-overlay">
+                                <div class="play-button">▶</div>
+                            </div>
+                        </div>
+                        <div class="video-info">
+                            <h4>Amazing Content Series</h4>
+                            <button class="watch-button">Watch Now</button>
+                        </div>
+                    </div>
+
+                    <div class="video-card" onclick="openVideo('6p_IGb_9HkE')">
+                        <div class="video-thumbnail">
+                            <img src="https://img.youtube.com/vi/6p_IGb_9HkE/maxresdefault.jpg" alt="New Video 2">
+                            <div class="play-overlay">
+                                <div class="play-button">▶</div>
+                            </div>
+                        </div>
+                        <div class="video-info">
+                            <h4>Epic Tutorial Collection</h4>
+                            <button class="watch-button">Watch Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features-section">
+            <div class="scroll-element wings feature-card" data-threshold="800" data-direction="left">
+                <h3>🎥 Video Gallery</h3>
+                <p>Browse through our extensive collection of entertaining videos</p>
+            </div>
+
+            <div class="scroll-element wings feature-card" data-threshold="900" data-direction="right">
+                <h3>📺 Channel Showcase</h3>
+                <p>Discover amazing YouTube channels with quality content</p>
+            </div>
+
+            <div class="scroll-element wings feature-card" data-threshold="1000" data-direction="left">
+                <h3>🌟 Premium Experience</h3>
+                <p>Enjoy a smooth, animated browsing experience</p>
+            </div>
+        </section>
+
+        <footer style="padding: 40px 20px; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 60px;">
+            <div class="scroll-element wings" data-threshold="1200" data-direction="right">
+                <p>&copy; 2025 EZConvert. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Country/State data
+        const countryStates = {
+            "United States": ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"],
+            "Canada": ["Alberta", "British Columbia", "Manitoba", "New Brunswick", "Newfoundland and Labrador", "Northwest Territories", "Nova Scotia", "Nunavut", "Ontario", "Prince Edward Island", "Quebec", "Saskatchewan", "Yukon"],
+            "United Kingdom": ["England", "Scotland", "Wales", "Northern Ireland"],
+            "Australia": ["Australian Capital Territory", "New South Wales", "Northern Territory", "Queensland", "South Australia", "Tasmania", "Victoria", "Western Australia"],
+            "Germany": ["Baden-Württemberg", "Bavaria", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hesse", "Lower Saxony", "Mecklenburg-Vorpommern", "North Rhine-Westphalia", "Rhineland-Palatinate", "Saarland", "Saxony", "Saxony-Anhalt", "Schleswig-Holstein", "Thuringia"],
+            "France": ["Auvergne-Rhône-Alpes", "Bourgogne-Franche-Comté", "Brittany", "Centre-Val de Loire", "Corsica", "Grand Est", "Hauts-de-France", "Île-de-France", "Normandy", "Nouvelle-Aquitaine", "Occitania", "Pays de la Loire", "Provence-Alpes-Côte d'Azur"],
+            "Japan": ["Hokkaido", "Aomori", "Iwate", "Miyagi", "Akita", "Yamagata", "Fukushima", "Ibaraki", "Tochigi", "Gunma", "Saitama", "Chiba", "Tokyo", "Kanagawa", "Niigata", "Toyama", "Ishikawa", "Fukui", "Yamanashi", "Nagano", "Gifu", "Shizuoka", "Aichi", "Mie", "Shiga", "Kyoto", "Osaka", "Hyogo", "Nara", "Wakayama", "Tottori", "Shimane", "Okayama", "Hiroshima", "Yamaguchi", "Tokushima", "Kagawa", "Ehime", "Kochi", "Fukuoka", "Saga", "Nagasaki", "Kumamoto", "Oita", "Miyazaki", "Kagoshima", "Okinawa"],
+            "Brazil": ["Acre", "Alagoas", "Amapá", "Amazonas", "Bahia", "Ceará", "Distrito Federal", "Espírito Santo", "Goiás", "Maranhão", "Mato Grosso", "Mato Grosso do Sul", "Minas Gerais", "Pará", "Paraíba", "Paraná", "Pernambuco", "Piauí", "Rio de Janeiro", "Rio Grande do Norte", "Rio Grande do Sul", "Rondônia", "Roraima", "Santa Catarina", "São Paulo", "Sergipe", "Tocantins"],
+            "India": ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"],
+            "China": ["Anhui", "Beijing", "Chongqing", "Fujian", "Gansu", "Guangdong", "Guangxi", "Guizhou", "Hainan", "Hebei", "Heilongjiang", "Henan", "Hong Kong", "Hubei", "Hunan", "Inner Mongolia", "Jiangsu", "Jiangxi", "Jilin", "Liaoning", "Macau", "Ningxia", "Qinghai", "Shaanxi", "Shandong", "Shanghai", "Shanxi", "Sichuan", "Tianjin", "Tibet", "Xinjiang", "Yunnan", "Zhejiang"],
+            "Mexico": ["Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Chiapas", "Chihuahua", "Coahuila", "Colima", "Durango", "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Mexico", "Michoacán", "Morelos", "Nayarit", "Nuevo León", "Oaxaca", "Puebla", "Querétaro", "Quintana Roo", "San Luis Potosí", "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán", "Zacatecas"],
+            "Spain": ["Andalusia", "Aragon", "Asturias", "Balearic Islands", "Basque Country", "Canary Islands", "Cantabria", "Castile and León", "Castile-La Mancha", "Catalonia", "Extremadura", "Galicia", "La Rioja", "Madrid", "Murcia", "Navarre", "Valencia"],
+            "Italy": ["Abruzzo", "Basilicata", "Calabria", "Campania", "Emilia-Romagna", "Friuli-Venezia Giulia", "Lazio", "Liguria", "Lombardy", "Marche", "Molise", "Piedmont", "Puglia", "Sardinia", "Sicily", "Tuscany", "Trentino-Alto Adige", "Umbria", "Valle d'Aosta", "Veneto"],
+            "South Korea": ["Seoul", "Busan", "Incheon", "Daegu", "Daejeon", "Gwangju", "Ulsan", "Sejong", "Gyeonggi", "Gangwon", "North Chungcheong", "South Chungcheong", "North Jeolla", "South Jeolla", "North Gyeongsang", "South Gyeongsang", "Jeju"],
+            "Netherlands": ["Drenthe", "Flevoland", "Friesland", "Gelderland", "Groningen", "Limburg", "North Brabant", "North Holland", "Overijssel", "South Holland", "Utrecht", "Zeeland"],
+            "Sweden": ["Blekinge", "Dalarna", "Gävleborg", "Gotland", "Halland", "Jämtland", "Jönköping", "Kalmar", "Kronoberg", "Norrbotten", "Örebro", "Östergötland", "Skåne", "Södermanland", "Stockholm", "Uppsala", "Värmland", "Västerbotten", "Västernorrland", "Västmanland", "Västra Götaland"],
+            "Norway": ["Agder", "Innlandet", "Møre og Romsdal", "Nordland", "Oslo", "Rogaland", "Troms og Finnmark", "Trøndelag", "Vestfold og Telemark", "Vestland", "Viken"],
+            "Denmark": ["Capital Region", "Central Denmark", "North Denmark", "Region Zealand", "Southern Denmark"],
+            "Finland": ["Lapland", "North Ostrobothnia", "Kainuu", "North Karelia", "Northern Savo", "Southern Savo", "South Karelia", "Kymenlaakso", "Päijät-Häme", "Kanta-Häme", "Uusimaa", "Southwest Finland", "Satakunta", "Pirkanmaa", "Central Finland", "South Ostrobothnia", "Ostrobothnia", "Central Ostrobothnia", "Åland"],
+            "Switzerland": ["Aargau", "Appenzell Ausserrhoden", "Appenzell Innerrhoden", "Basel-Landschaft", "Basel-Stadt", "Bern", "Fribourg", "Geneva", "Glarus", "Graubünden", "Jura", "Lucerne", "Neuchâtel", "Nidwalden", "Obwalden", "Schaffhausen", "Schwyz", "Solothurn", "St. Gallen", "Thurgau", "Ticino", "Uri", "Valais", "Vaud", "Zug", "Zurich"]
+        };
+
+        // Generate stars
+        function generateStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Country/State selector functionality
+        document.getElementById('country').addEventListener('change', function() {
+            const country = this.value;
+            const stateSelect = document.getElementById('state');
+            
+            stateSelect.innerHTML = '<option value="">Select your state</option>';
+            stateSelect.disabled = !country;
+            
+            if (country && countryStates[country]) {
+                countryStates[country].forEach(state => {
+                    const option = document.createElement('option');
+                    option.value = state;
+                    option.textContent = state;
+                    stateSelect.appendChild(option);
+                });
+            }
+        });
+
+        // Login form functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const userData = {
+                email: formData.get('email'),
+                name: formData.get('name'),
+                country: formData.get('country'),
+                state: formData.get('state')
+            };
+            
+            // Update welcome message
+            document.getElementById('welcomeTitle').textContent = `Welcome, ${userData.name}!`;
+            document.getElementById('locationText').textContent = `From ${userData.state}, ${userData.country}`;
+            
+            // Send email notification (console log for demo)
+            console.log('Login notification sent to: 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');
+            console.log('User data:', userData);
+            
+            // Hide login, show main content
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('mainContent').classList.add('active');
+            
+            // Initialize scroll animations
+            initScrollAnimations();
+        });
+
+        // Wings scroll animation system
+        let scrollElements = [];
+        let elementsState = new Map();
+
+        function initScrollAnimations() {
+            scrollElements = document.querySelectorAll('.scroll-element');
+            
+            scrollElements.forEach(element => {
+                const threshold = parseInt(element.dataset.threshold) || 0;
+                const direction = element.dataset.direction || 'left';
+                
+                elementsState.set(element, {
+                    threshold,
+                    direction,
+                    hasFlownAway: false,
+                    hasWings: false
+                });
+            });
+            
+            window.addEventListener('scroll', handleScroll);
+        }
+
+        function handleScroll() {
+            const scrollY = window.scrollY;
+            
+            scrollElements.forEach(element => {
+                const state = elementsState.get(element);
+                if (!state) return;
+                
+                const isScrolledPast = scrollY > state.threshold;
+                
+                if (isScrolledPast && !state.hasFlownAway) {
+                    // Show wings first
+                    element.classList.add('show-wings');
+                    state.hasWings = true;
+                    
+                    // Then fly away after a delay
+                    setTimeout(() => {
+                        element.classList.remove('fly-back-in');
+                        element.classList.add(state.direction === 'left' ? 'fly-away-left' : 'fly-away-right');
+                        state.hasFlownAway = true;
+                    }, 200);
+                    
+                } else if (!isScrolledPast && state.hasFlownAway) {
+                    // Return with wings
+                    element.classList.remove('fly-away-left', 'fly-away-right');
+                    element.classList.add('show-wings', 'fly-back-in');
+                    state.hasFlownAway = false;
+                    
+                    // Hide wings after return animation
+                    setTimeout(() => {
+                        element.classList.remove('show-wings');
+                        state.hasWings = false;
+                    }, 1000);
+                }
+            });
+        }
+
+        // Open YouTube video
+        function openVideo(videoId) {
+            window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank');
+        }
+
+        // Initialize
+        generateStars();
+    </script>
+</body>
+</html>
